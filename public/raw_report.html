@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>原始分报告 - 启望联考测评系统 v1.3.7</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #4285f4;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3367d6;
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 24px;
+            min-height: calc(100vh - 200px);
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .btn-export {
+            background-color: #4285f4; /* Changed to match "Export All Reports" (assumed primary blue) */
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: auto; /* Push to right */
+        }
+
+        .btn-export:hover {
+            background-color: #3367d6;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 12px 16px;
+            color: #495057;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #4285f4;
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .content-area {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .content-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .report-content {
+            margin-top: 20px;
+            min-height: 400px;
+        }
+
+        /* Rank Table Styles */
+        .subject-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .subject-tab {
+            padding: 8px 16px;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            transition: all 0.2s;
+        }
+
+        .subject-tab:hover {
+            background: #f8f9fa;
+        }
+
+        .subject-tab.active {
+            background: #e8f0fe;
+            color: #4285f4;
+            border-color: #4285f4;
+            font-weight: 500;
+        }
+
+        .rank-analysis-report {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 24px;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .report-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .rank-table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .rank-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .rank-table th {
+            background: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 2px solid #dee2e6;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .rank-table td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+
+        .rank-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .rank-table tbody tr:nth-child(even) {
+            background-color: #fdfdfd;
+        }
+
+        .rank-table tbody tr:nth-child(even):hover {
+            background-color: #f8f9fa;
+        }
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 20px;
+            gap: 12px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .pagination-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #666;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: #f8f9fa;
+            border-color: #c1c9d0;
+        }
+
+        .pagination-btn.active {
+            background: #4285f4;
+            color: white;
+            border-color: #4285f4;
+        }
+
+        .pagination-btn:disabled {
+            background: #f8f9fa;
+            color: #adb5bd;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            margin-right: 8px;
+        }
+
+        .page-size-select {
+            padding: 4px 8px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            background: white;
+            color: #666;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .filter-input {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 140px;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.1);
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 140px;
+            background-color: white;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.1);
+        }
+
+        .btn-search {
+            padding: 8px 16px;
+            background: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-search:hover {
+            background: #3367d6;
+        }
+
+        .btn-reset {
+            padding: 8px 16px;
+            background: white;
+            color: #666;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: #f8f9fa;
+        }
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        .export-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            padding: 10px 0;
+        }
+
+        .export-option-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #2c3e50;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .export-option-item:hover {
+            background: #f1f3f4;
+        }
+
+        .export-option-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+        
+        .modal-actions {
+            margin-top: 24px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid #e9ecef;
+            padding-top: 16px;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            max-width: 900px;
+            width: 90%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid #e9ecef;
+            background: #f8f9fa;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+            background: #f8f9fa;
+        }
+
+        .paper-image {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-view {
+            padding: 4px 12px;
+            background: white;
+            color: #4285f4;
+            border: 1px solid #4285f4;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-view:hover {
+            background: #e8f0fe;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <div class="header">
+            <h1 id="report-header-title">2025学年第一学期9+1高中联盟高三期中联考</h1>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="exportAllReports()">导出全部报表</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- 左侧导航栏 -->
+            <div class="sidebar">
+            <h3>原始分报告</h3>
+            <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="javascript:void(0);" class="nav-link active" onclick="showSubReport('student-score-table')">学生成绩表</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="javascript:void(0);" class="nav-link" onclick="showSubReport('single-subject-score-table')">单科明细表</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="javascript:void(0);" class="nav-link" onclick="showSubReport('question-analysis-table')">小题明细表</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="javascript:void(0);" class="nav-link" onclick="showSubReport('score-range-analysis-table')">分数段分析</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="javascript:void(0);" class="nav-link" onclick="showSubReport('rank-range-analysis-table')">名次段分析</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="javascript:void(0);" class="nav-link" onclick="showSubReport('subject-analysis-table')">学科分析</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="javascript:void(0);" class="nav-link" onclick="showSubReport('objective-question-analysis-table')">客观题分析</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="javascript:void(0);" class="nav-link" onclick="showSubReport('subjective-question-analysis-table')">主观题分析</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 内容区域 -->
+            <div class="content-area">
+                <!-- 内容头部 -->
+                <div class="content-header">
+                    <h2 class="content-title" id="content-title">总分成绩表</h2>
+                </div>
+
+                <!-- 报表内容区域 -->
+                <div class="report-content" id="report-content">
+                    <!-- 内容将通过JS加载 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 导出报表
+        function exportReport() {
+            let data = [];
+            let filename = '';
+            
+            if (currentReportType === 'student-score-table') {
+                data = globalStudentData; // Filtered data ideally
+                filename = '学生成绩表.csv';
+            } else if (currentReportType === 'single-subject-score-table') {
+                data = globalStudentData;
+                filename = '单科明细表.csv';
+            } else if (currentReportType === 'question-analysis-table') {
+                data = globalQuestionData;
+                filename = '小题明细表.csv';
+            } else if (currentReportType === 'score-range-analysis-table') {
+                data = globalScoreRangeData;
+                filename = '分数段分析.csv';
+            } else if (currentReportType === 'rank-range-analysis-table') {
+                data = globalRankRangeData;
+                filename = '名次段分析.csv';
+            } else if (currentReportType === 'subject-analysis-table') {
+                data = globalSubjectAnalysisData;
+                filename = '学科分析.csv';
+            } else if (currentReportType === 'student-knowledge-analysis-table') {
+                data = globalStudentKnowledgeAnalysisData;
+                filename = '学生知识点分析.csv';
+            } else if (currentReportType === 'objective-question-analysis-table') {
+                data = globalObjectiveAnalysisData;
+                filename = '客观题分析.csv';
+            } else if (currentReportType === 'subjective-question-analysis-table') {
+                data = globalSubjectiveAnalysisData;
+                filename = '主观题分析.csv';
+            }
+            
+            // Mock CSV content (simplified)
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "模拟导出数据\n"; 
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 全局数据存储
+        let globalStudentData = [];
+        let globalQuestionData = [];
+        let globalScoreRangeData = []; // Store score range data
+        let globalRankRangeData = []; // Store rank range data
+        let globalSubjectAnalysisData = []; // Store subject analysis data
+        let globalObjectiveAnalysisData = []; // Store objective question analysis data
+        let globalSubjectiveAnalysisData = []; // Store subjective question analysis data
+        let globalStudentKnowledgeAnalysisData = []; // Store student knowledge point analysis data
+        let currentReportType = 'student-score-table'; // student-score-table, single-subject-score-table, question-analysis-table, score-range-analysis-table, rank-range-analysis-table, subject-analysis-table, student-knowledge-analysis-table, objective-question-analysis-table, subjective-question-analysis-table
+
+        // 初始化数据
+        function initData() {
+            if (globalStudentData.length === 0) {
+                // ... (previous student data init) ...
+                const classes = ['高三(1)班', '高三(2)班', '高三(3)班', '高三(4)班', '高三(5)班'];
+                
+                for (let i = 1; i <= 50; i++) {
+                    const name = `学生${i}`;
+                    const className = classes[Math.floor(Math.random() * classes.length)];
+                    const examNo = '2025' + String(Math.floor(Math.random() * 100000000)).padStart(8, '0');
+                    const uniqueId = '330' + String(Math.floor(Math.random() * 1000000000000000)).padStart(15, '0');
+                    
+                    const chinese = Math.floor(Math.random() * 40 + 80);
+                    const math = Math.floor(Math.random() * 40 + 80);
+                    const english = Math.floor(Math.random() * 40 + 80);
+                    const physics = Math.floor(Math.random() * 30 + 60);
+                    const chemistry = Math.floor(Math.random() * 30 + 60);
+                    const biology = Math.floor(Math.random() * 30 + 60);
+                    const total = chinese + math + english + physics + chemistry + biology;
+
+                    // Single subject details
+                    const score = Math.floor(Math.random() * 40 + 80);
+                    const objScore = Math.floor(score * 0.4);
+                    const subjScore = score - objScore;
+                    const questionScores = [];
+                    for(let j=0; j<20; j++) {
+                        questionScores.push(Math.floor(Math.random() * 5 + 1));
+                    }
+                    
+                    globalStudentData.push({ 
+                        name, className, examNo, uniqueId, 
+                        total, chinese, math, english, physics, chemistry, biology,
+                        score, objScore, subjScore, questionScores,
+                        schoolRank: 0, classRank: 0 // Will be calculated
+                    });
+                }
+                
+                // Sort by total score and calculate ranks
+                globalStudentData.sort((a, b) => b.total - a.total);
+                globalStudentData.forEach((s, i) => {
+                    s.schoolRank = i + 1;
+                    s.classRank = Math.ceil((i + 1) / 5); 
+                });
+            }
+
+            if (globalQuestionData.length === 0) {
+                // ... (previous question data init) ...
+                globalQuestionData = [
+                    { id: '001', type: 'single', typeName: '单选', avg: '0.84', rate: '55.78', diff: '0.44', diffCoef: '0.56', disc: '1', correct: 'B(55.78)', err1: 'A(8.42)', err2: 'C(35.76)', err3: '0', other: '0', miss: '--', multi: '0', empty: '0.07', className: '高三(1)班' },
+                    { id: '002', type: 'single', typeName: '单选', avg: '1.07', rate: '71.16', diff: '0.29', diffCoef: '0.71', disc: '1', correct: 'C(71.16)', err1: 'A(16.18)', err2: 'B(12.64)', err3: '0', other: '0', miss: '--', multi: '0', empty: '0.04', className: '高三(2)班' },
+                    { id: '003', type: 'single', typeName: '单选', avg: '1', rate: '66.61', diff: '0.33', diffCoef: '0.67', disc: '1', correct: 'C(66.61)', err1: 'A(26.13)', err2: 'B(7.20)', err3: '0', other: '0', miss: '--', multi: 'BC(0.02)', empty: '0.06', className: '高三(3)班' },
+                    { id: '004', type: 'single', typeName: '单选', avg: '1.26', rate: '84.28', diff: '0.16', diffCoef: '0.84', disc: '0.58', correct: 'A(84.28)', err1: 'B(2.56)', err2: 'C(13.14)', err3: '0', other: '0', miss: '--', multi: '0', empty: '0.02', className: '高三(1)班' },
+                    { id: '005', type: 'single', typeName: '单选', avg: '0.71', rate: '47.41', diff: '0.53', diffCoef: '0.47', disc: '1', correct: 'A(47.41)', err1: 'B(31.49)', err2: 'C(21.04)', err3: '0', other: '0', miss: '--', multi: '0', empty: '0.07', className: '高三(2)班' },
+                    { id: '006', type: 'single', typeName: '单选', avg: '0.82', rate: '54.86', diff: '0.45', diffCoef: '0.55', disc: '1', correct: 'B(54.86)', err1: 'A(22.22)', err2: 'C(22.84)', err3: '0', other: '0', miss: '--', multi: '0', empty: '0.09', className: '高三(3)班' },
+                    { id: '007', type: 'single', typeName: '单选', avg: '0.95', rate: '63.14', diff: '0.37', diffCoef: '0.63', disc: '1', correct: 'B(63.14)', err1: 'A(24.75)', err2: 'C(12.03)', err3: '0', other: '0', miss: '--', multi: 'BC(0.01)', empty: '0.09', className: '高三(1)班' },
+                    { id: '008', type: 'single', typeName: '单选', avg: '1.32', rate: '88.02', diff: '0.12', diffCoef: '0.88', disc: '0.45', correct: 'C(88.02)', err1: 'A(4.93)', err2: 'B(6.98)', err3: '0', other: '0', miss: '--', multi: '0', empty: '0.10', className: '高三(2)班' },
+                    { id: '009', type: 'single', typeName: '单选', avg: '1.35', rate: '90.29', diff: '0.1', diffCoef: '0.9', disc: '0.36', correct: 'B(90.29)', err1: 'A(1.97)', err2: 'C(7.67)', err3: '0', other: '0', miss: '--', multi: '0', empty: '0.10', className: '高三(3)班' },
+                    { id: '010', type: 'single', typeName: '单选', avg: '1.2', rate: '80.01', diff: '0.2', diffCoef: '0.8', disc: '0.74', correct: 'A(80.01)', err1: 'B(13.13)', err2: 'C(6.78)', err3: '0', other: '0', miss: '--', multi: '0', empty: '0.11', className: '高三(1)班' }
+                ];
+            }
+
+            if (globalScoreRangeData.length === 0) {
+                 const classes = ['高三(1)班', '高三(2)班', '高三(3)班', '高三(4)班', '高三(5)班'];
+                 
+                 classes.forEach(className => {
+                     const ranges = [];
+                     let classTotal = 0;
+                     // Generate random counts for 9 ranges
+                     for(let k=0; k<9; k++) {
+                         const count = Math.floor(Math.random() * 10); 
+                         ranges.push(count);
+                         classTotal += count;
+                     }
+                     
+                     // Calculate percentages
+                     const rangesWithPercent = ranges.map(count => ({
+                         count: count,
+                         percent: classTotal > 0 ? (count / classTotal * 100).toFixed(2) : '0.00'
+                     }));
+
+                     globalScoreRangeData.push({
+                         className: className,
+                         ranges: rangesWithPercent,
+                         totalStudents: classTotal
+                     });
+                 });
+            }
+
+            if (globalRankRangeData.length === 0) {
+                 const classes = ['高三(1)班', '高三(2)班', '高三(3)班', '高三(4)班', '高三(5)班'];
+                 
+                 classes.forEach(className => {
+                     const ranges = [];
+                     let classTotal = 0;
+                     // Generate random counts for 8 rank ranges
+                     for(let k=0; k<8; k++) {
+                         // Generate sparse data to match image (mostly zeros)
+                         const count = Math.random() > 0.7 ? Math.floor(Math.random() * 3) + 1 : 0;
+                         ranges.push(count);
+                         classTotal += count;
+                     }
+                     
+                     // Calculate percentages
+                     const rangesWithPercent = ranges.map(count => ({
+                         count: count,
+                         percent: classTotal > 0 ? (count / classTotal * 100).toFixed(2) : '0.00'
+                     }));
+
+                     globalRankRangeData.push({
+                         className: className,
+                         ranges: rangesWithPercent,
+                         totalStudents: classTotal
+                     });
+                 });
+            }
+
+            if (globalSubjectAnalysisData.length === 0) {
+                 const classes = ['高三(1)班', '高三(2)班', '高三(3)班', '高三(4)班', '高三(5)班'];
+                 // Generate random stats for each class
+                 classes.forEach((className, index) => {
+                     const total = Math.floor(Math.random() * 50 + 40);
+                     const pass = Math.floor(total * (0.6 + Math.random() * 0.3));
+                     const excellent = Math.floor(total * (0.1 + Math.random() * 0.2));
+                     
+                     globalSubjectAnalysisData.push({
+                         className: className,
+                         total: total,
+                         avg: (Math.random() * 20 + 80).toFixed(2),
+                         rank: index + 1,
+                         max: (Math.random() * 10 + 130).toFixed(1),
+                         min: (Math.random() * 20 + 20).toFixed(1),
+                         full: 0,
+                         zero: 0,
+                         excellent: excellent,
+                         excellentRate: (excellent / total * 100).toFixed(2),
+                         pass: pass,
+                         passRate: (pass / total * 100).toFixed(2),
+                         stdDev: (Math.random() * 5 + 10).toFixed(2)
+                     });
+                 });
+            }
+
+            if (globalObjectiveAnalysisData.length === 0) {
+                 globalObjectiveAnalysisData = [
+                    { id: '001', city: '--', district: '--', group: '全部', answer: 'B', score: 1.5, total: 12127, avg: 0.84, diff: 0.44, diffCoef: 0.56, max: 1.5, min: 0, aCount: 1021, aRate: 8.42, bCount: 6764, bRate: 55.78, cCount: 4337, cRate: 35.76 },
+                    { id: '002', city: '--', district: '--', group: '全部', answer: 'C', score: 1.5, total: 12127, avg: 1.07, diff: 0.29, diffCoef: 0.71, max: 1.5, min: 0, aCount: 1962, aRate: 16.18, bCount: 1533, bRate: 12.64, cCount: 8630, cRate: 71.16 },
+                    { id: '003', city: '--', district: '--', group: '全部', answer: 'C', score: 1.5, total: 12127, avg: 1, diff: 0.33, diffCoef: 0.67, max: 1.5, min: 0, aCount: 3169, aRate: 26.13, bCount: 876, bRate: 7.22, cCount: 8081, cRate: 66.64 },
+                    { id: '004', city: '--', district: '--', group: '全部', answer: 'A', score: 1.5, total: 12127, avg: 1.26, diff: 0.16, diffCoef: 0.84, max: 1.5, min: 0, aCount: 10221, aRate: 84.28, bCount: 310, bRate: 2.56, cCount: 1593, cRate: 13.14 },
+                    { id: '005', city: '--', district: '--', group: '全部', answer: 'A', score: 1.5, total: 12127, avg: 0.71, diff: 0.53, diffCoef: 0.47, max: 1.5, min: 0, aCount: 5750, aRate: 47.41, bCount: 3819, bRate: 31.49, cCount: 2552, cRate: 21.04 },
+                    { id: '006', city: '--', district: '--', group: '全部', answer: 'B', score: 1.5, total: 12127, avg: 0.82, diff: 0.35, diffCoef: 0.65, max: 1.5, min: 0, aCount: 2696, aRate: 22.23, bCount: 6653, bRate: 54.86, cCount: 2771, cRate: 22.85 },
+                    { id: '007', city: '--', district: '--', group: '全部', answer: 'B', score: 1.5, total: 12127, avg: 0.95, diff: 0.37, diffCoef: 0.63, max: 1.5, min: 0, aCount: 3003, aRate: 24.76, bCount: 7658, bRate: 63.15, cCount: 1460, cRate: 12.04 },
+                    { id: '008', city: '--', district: '--', group: '全部', answer: 'C', score: 1.5, total: 12127, avg: 1.32, diff: 0.12, diffCoef: 0.88, max: 1.5, min: 0, aCount: 598, aRate: 4.93, bCount: 847, bRate: 6.98, cCount: 10674, bRate: 88.02 },
+                    { id: '009', city: '--', district: '--', group: '全部', answer: 'B', score: 1.5, total: 12127, avg: 1.35, diff: 0.1, diffCoef: 0.9, max: 1.5, min: 0, aCount: 239, aRate: 1.97, bCount: 10949, bRate: 90.29, cCount: 931, cRate: 7.68 },
+                    { id: '010', city: '--', district: '--', group: '全部', answer: 'A', score: 1.5, total: 12127, avg: 1.2, diff: 0.2, diffCoef: 0.8, max: 1.5, min: 0, aCount: 9703, aRate: 80.01, bCount: 1593, bRate: 13.14, cCount: 822, cRate: 6.78 }
+                  ];
+             }
+
+             if (globalSubjectiveAnalysisData.length === 0) {
+                 globalSubjectiveAnalysisData = [
+                    { id: '56-65语法填空', score: 15, total: 12127, avg: 6.5, diff: 0.57, diffCoef: 0.43, max: 15, min: 0, zero: 1, zeroRate: 1.49, r0_10: 0.02, r10_20: 6.19, r20_30: 13.78, r30_40: 17.32, r40_50: 17.33, r50_60: 15.22 },
+                    { id: '66应用文写作', score: 15, total: 12127, avg: 6.51, diff: 0.57, diffCoef: 0.43, max: 13, min: 0, zero: 4, zeroRate: 4.03, r0_10: 1.21, r10_20: 2.37, r20_30: 6.14, r30_40: 16.87, r40_50: 28.95, r50_60: 25.26 },
+                    { id: '67读后续写', score: 25, total: 12127, avg: 7.17, diff: 0.71, diffCoef: 0.29, max: 22, min: 0, zero: 14, zeroRate: 14.08, r0_10: 9.14, r10_20: 10.98, r20_30: 15.3, r30_40: 16.03, r40_50: 17.16, r50_60: 10.84 }
+                 ];
+             }
+             
+             if (globalStudentKnowledgeAnalysisData.length === 0) {
+                 const classes = ['高三(1)班', '高三(2)班', '高三(3)班', '高三(4)班', '高三(5)班'];
+                 const points = ['二次函数', '概率统计', '动能定律', '化学方程式', '阅读理解', '语法填空', '有机合成', '遗传规律'];
+                 globalStudentKnowledgeAnalysisData = [];
+                 for (let c = 0; c < classes.length; c++) {
+                     const className = classes[c];
+                     for (let p = 0; p < points.length; p++) {
+                         const total = Math.floor(Math.random() * 50 + 40);
+                         const avg = (Math.random() * 20 + 70).toFixed(2);
+                         const correctRate = (Math.random() * 40 + 50).toFixed(2);
+                         const wrongRate = (100 - correctRate).toFixed(2);
+                         const diff = (1 - correctRate / 100).toFixed(2);
+                         const diffCoef = (correctRate / 100).toFixed(2);
+                         const disc = (Math.random() * 0.5 + 0.2).toFixed(2);
+                         globalStudentKnowledgeAnalysisData.push({
+                             className, point: points[p], total, avg, correctRate, wrongRate, diff, diffCoef, disc
+                         });
+                     }
+                 }
+             }
+         }
+
+        // 显示子报表
+        function showSubReport(subReport) {
+            // Remove active class from all links
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            currentReportType = subReport;
+            
+            // Add active class to clicked link
+            if (subReport === 'student-score-table') {
+                document.querySelectorAll('.nav-link')[0].classList.add('active');
+                showStudentScoreTable();
+            } else if (subReport === 'single-subject-score-table') {
+                document.querySelectorAll('.nav-link')[1].classList.add('active');
+                showSingleSubjectScoreTable();
+            } else if (subReport === 'question-analysis-table') {
+                document.querySelectorAll('.nav-link')[2].classList.add('active');
+                showQuestionAnalysisTable();
+            } else if (subReport === 'score-range-analysis-table') {
+                document.querySelectorAll('.nav-link')[3].classList.add('active');
+                showScoreRangeAnalysisTable();
+            } else if (subReport === 'rank-range-analysis-table') {
+                document.querySelectorAll('.nav-link')[4].classList.add('active');
+                showRankRangeAnalysisTable();
+            } else if (subReport === 'subject-analysis-table') {
+                document.querySelectorAll('.nav-link')[5].classList.add('active');
+                showSubjectAnalysisTable();
+            } else if (subReport === 'student-knowledge-analysis-table') {
+                document.querySelectorAll('.nav-link')[6].classList.add('active');
+                showStudentKnowledgeAnalysisTable();
+            } else if (subReport === 'objective-question-analysis-table') {
+                document.querySelectorAll('.nav-link')[7].classList.add('active');
+                showObjectiveQuestionAnalysisTable();
+            } else if (subReport === 'subjective-question-analysis-table') {
+                document.querySelectorAll('.nav-link')[8].classList.add('active');
+                showSubjectiveQuestionAnalysisTable();
+            }
+        }
+
+        // 显示主观题分析表
+        function showSubjectiveQuestionAnalysisTable() {
+            const reportContent = document.getElementById('report-content');
+            document.getElementById('content-title').textContent = '主观题分析';
+            
+            reportContent.innerHTML = `
+                <div class="rank-analysis-report">
+                    <div class="report-header">
+                        <div class="filter-container">
+                            <input type="text" class="filter-input" placeholder="题名" id="search-question-id">
+                            <select class="filter-select" id="search-class">
+                                <option value="">全部班级</option>
+                                <option value="高三(1)班">高三(1)班</option>
+                                <option value="高三(2)班">高三(2)班</option>
+                                <option value="高三(3)班">高三(3)班</option>
+                                <option value="高三(4)班">高三(4)班</option>
+                                <option value="高三(5)班">高三(5)班</option>
+                            </select>
+                            <button class="btn-search" onclick="searchStudents()">查询</button>
+                            <button class="btn-reset" onclick="resetSearch()">重置</button>
+                            <button class="btn-export" onclick="exportReport()">导出本报表</button>
+                        </div>
+                    </div>
+                    
+                    <div class="subject-tabs">
+                        <div class="subject-tab active" onclick="switchSubject(this, 'chinese')">语文</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'math')">数学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'english')">英语</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'physics')">物理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'chemistry')">化学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'biology')">生物</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'politics')">政治</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'history')">历史</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'geography')">地理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'technology')">技术</div>
+                    </div>
+
+                    <div class="rank-table-container">
+                        <table class="rank-table" id="subjective-question-analysis-table">
+                            <thead>
+                                <tr>
+                                    <th>题名</th>
+                                    <th>分数</th>
+                                    <th>人数</th>
+                                    <th>平均分</th>
+                                    <th>难度</th>
+                                    <th>难度系数</th>
+                                    <th>最高分</th>
+                                    <th>最低分</th>
+                                    <th>零分</th>
+                                    <th>零分%</th>
+                                    <th>[0%,10%)</th>
+                                    <th>[10%,20%)</th>
+                                    <th>[20%,30%)</th>
+                                    <th>[30%,40%)</th>
+                                    <th>[40%,50%)</th>
+                                    <th>[50%,60%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${generateSubjectiveQuestionAnalysisData()}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <span class="pagination-info">共 3 条</span>
+                        <button class="pagination-btn" disabled>&lt;</button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn" disabled>&gt;</button>
+                        <select class="page-size-select">
+                            <option value="30" selected>30 条/页</option>
+                            <option value="50">50 条/页</option>
+                            <option value="100">100 条/页</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateSubjectiveQuestionAnalysisData() {
+             if (globalSubjectiveAnalysisData.length === 0) {
+                 initData();
+             }
+             return renderSubjectiveQuestionAnalysisRows(globalSubjectiveAnalysisData);
+        }
+
+        function renderSubjectiveQuestionAnalysisRows(data) {
+             let html = '';
+             data.forEach(row => {
+                 html += '<tr>';
+                 html += `<td>${row.id}</td>`;
+                 html += `<td>${row.score}</td>`;
+                 html += `<td>${row.total}</td>`;
+                 html += `<td>${row.avg}</td>`;
+                 html += `<td>${row.diff}</td>`;
+                 html += `<td>${row.diffCoef}</td>`;
+                 html += `<td>${row.max}</td>`;
+                 html += `<td>${row.min}</td>`;
+                 html += `<td>${row.zero}</td>`;
+                 html += `<td>${row.zeroRate}</td>`;
+                 html += `<td>${row.r0_10}</td>`;
+                 html += `<td>${row.r10_20}</td>`;
+                 html += `<td>${row.r20_30}</td>`;
+                 html += `<td>${row.r30_40}</td>`;
+                 html += `<td>${row.r40_50}</td>`;
+                 html += `<td>${row.r50_60}</td>`;
+                 html += '</tr>';
+             });
+             return html;
+        }
+
+        // 显示客观题分析表
+        function showObjectiveQuestionAnalysisTable() {
+            const reportContent = document.getElementById('report-content');
+            document.getElementById('content-title').textContent = '客观题分析';
+            
+            reportContent.innerHTML = `
+                <div class="rank-analysis-report">
+                    <div class="report-header">
+                        <div class="filter-container">
+                            <input type="text" class="filter-input" placeholder="题名" id="search-question-id">
+                            <select class="filter-select" id="search-class">
+                                <option value="">全部班级</option>
+                                <option value="高三(1)班">高三(1)班</option>
+                                <option value="高三(2)班">高三(2)班</option>
+                                <option value="高三(3)班">高三(3)班</option>
+                                <option value="高三(4)班">高三(4)班</option>
+                                <option value="高三(5)班">高三(5)班</option>
+                            </select>
+                            <button class="btn-search" onclick="searchStudents()">查询</button>
+                            <button class="btn-reset" onclick="resetSearch()">重置</button>
+                            <button class="btn-export" onclick="exportReport()">导出本报表</button>
+                        </div>
+                    </div>
+                    
+                    <div class="subject-tabs">
+                        <div class="subject-tab active" onclick="switchSubject(this, 'chinese')">语文</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'math')">数学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'english')">英语</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'physics')">物理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'chemistry')">化学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'biology')">生物</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'politics')">政治</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'history')">历史</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'geography')">地理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'technology')">技术</div>
+                    </div>
+
+                    <div class="rank-table-container">
+                        <table class="rank-table" id="objective-question-analysis-table">
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef; vertical-align: middle;">题名</th>
+                                    <th rowspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef; vertical-align: middle;">标答</th>
+                                    <th rowspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef; vertical-align: middle;">分数</th>
+                                    <th rowspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef; vertical-align: middle;">人数</th>
+                                    <th rowspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef; vertical-align: middle;">平均分</th>
+                                    <th rowspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef; vertical-align: middle;">难度</th>
+                                    <th rowspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef; vertical-align: middle;">难度系数</th>
+                                    <th rowspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef; vertical-align: middle;">最高分</th>
+                                    <th rowspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef; vertical-align: middle;">最低分</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">A</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">B</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">C</th>
+                                </tr>
+                                <tr>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${generateObjectiveQuestionAnalysisData()}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <span class="pagination-info">共 10 条</span>
+                        <button class="pagination-btn" disabled>&lt;</button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn" disabled>&gt;</button>
+                        <select class="page-size-select">
+                            <option value="30" selected>30 条/页</option>
+                            <option value="50">50 条/页</option>
+                            <option value="100">100 条/页</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateObjectiveQuestionAnalysisData() {
+             if (globalObjectiveAnalysisData.length === 0) {
+                 initData();
+             }
+             return renderObjectiveQuestionAnalysisRows(globalObjectiveAnalysisData);
+        }
+
+        function renderObjectiveQuestionAnalysisRows(data) {
+             let html = '';
+             data.forEach(row => {
+                 html += '<tr>';
+                 html += `<td>${row.id}</td>`;
+                 html += `<td>${row.answer}</td>`;
+                 html += `<td>${row.score}</td>`;
+                 html += `<td>${row.total}</td>`;
+                 html += `<td>${row.avg}</td>`;
+                 html += `<td>${row.diff}</td>`;
+                 html += `<td>${row.diffCoef}</td>`;
+                 html += `<td>${row.max}</td>`;
+                 html += `<td>${row.min}</td>`;
+                 html += `<td>${row.aCount}</td>`;
+                 html += `<td>${row.aRate}</td>`;
+                 html += `<td>${row.bCount}</td>`;
+                 html += `<td>${row.bRate}</td>`;
+                 html += `<td>${row.cCount}</td>`;
+                 html += `<td>${row.cRate}</td>`;
+                 html += '</tr>';
+             });
+             return html;
+        }
+
+        // 显示学科分析表
+        function showSubjectAnalysisTable() {
+            const reportContent = document.getElementById('report-content');
+            document.getElementById('content-title').textContent = '学科分析';
+            
+            reportContent.innerHTML = `
+                <div class="rank-analysis-report">
+                    <div class="report-header">
+                        <div class="filter-container">
+                            <select class="filter-select" id="search-class">
+                                <option value="">全部班级</option>
+                                <option value="高三(1)班">高三(1)班</option>
+                                <option value="高三(2)班">高三(2)班</option>
+                                <option value="高三(3)班">高三(3)班</option>
+                                <option value="高三(4)班">高三(4)班</option>
+                                <option value="高三(5)班">高三(5)班</option>
+                            </select>
+                            <button class="btn-search" onclick="searchStudents()">查询</button>
+                            <button class="btn-reset" onclick="resetSearch()">重置</button>
+                            <button class="btn-export" onclick="exportReport()">导出本报表</button>
+                        </div>
+                    </div>
+                    
+                    <div class="subject-tabs">
+                        <div class="subject-tab active" onclick="switchSubject(this, 'chinese')">语文</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'math')">数学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'english')">英语</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'physics')">物理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'chemistry')">化学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'biology')">生物</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'politics')">政治</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'history')">历史</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'geography')">地理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'technology')">技术</div>
+                    </div>
+
+                    <div class="rank-table-container">
+                        <table class="rank-table" id="subject-analysis-table">
+                            <thead>
+                                <tr>
+                                    <th>班级</th>
+                                    <th>参考人数</th>
+                                    <th>平均分</th>
+                                    <th>排名</th>
+                                    <th>最高分</th>
+                                    <th>最低分</th>
+                                    <th>满分人数</th>
+                                    <th>零分人数</th>
+                                    <th>优秀人数</th>
+                                    <th>优秀率%</th>
+                                    <th>及格人数</th>
+                                    <th>及格率%</th>
+                                    <th>标准差</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${generateSubjectAnalysisData()}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <span class="pagination-info">共 10 条</span>
+                        <button class="pagination-btn" disabled>&lt;</button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn" disabled>&gt;</button>
+                        <select class="page-size-select">
+                            <option value="30" selected>30 条/页</option>
+                            <option value="50">50 条/页</option>
+                            <option value="100">100 条/页</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateSubjectAnalysisData() {
+             if (globalSubjectAnalysisData.length === 0) {
+                 initData();
+             }
+             return renderSubjectAnalysisRows(globalSubjectAnalysisData);
+        }
+
+        function renderSubjectAnalysisRows(data) {
+             let html = '';
+             let totalStats = {
+                 total: 0,
+                 avgSum: 0,
+                 max: 0,
+                 min: 150,
+                 full: 0,
+                 zero: 0,
+                 excellent: 0,
+                 pass: 0,
+                 stdDevSum: 0
+             };
+
+             data.forEach(row => {
+                 html += '<tr>';
+                 html += `<td>${row.className}</td>`;
+                 html += `<td>${row.total}</td>`;
+                 html += `<td>${row.avg}</td>`;
+                 html += `<td>${row.rank}</td>`;
+                 html += `<td>${row.max}</td>`;
+                 html += `<td>${row.min}</td>`;
+                 html += `<td>${row.full}</td>`;
+                 html += `<td>${row.zero}</td>`;
+                 html += `<td>${row.excellent}</td>`;
+                 html += `<td>${row.excellentRate}</td>`;
+                 html += `<td>${row.pass}</td>`;
+                 html += `<td>${row.passRate}</td>`;
+                 html += `<td>${row.stdDev}</td>`;
+                 html += '</tr>';
+
+                 // Accumulate totals
+                 totalStats.total += row.total;
+                 totalStats.avgSum += parseFloat(row.avg) * row.total;
+                 totalStats.max = Math.max(totalStats.max, parseFloat(row.max));
+                 totalStats.min = Math.min(totalStats.min, parseFloat(row.min));
+                 totalStats.full += row.full;
+                 totalStats.zero += row.zero;
+                 totalStats.excellent += row.excellent;
+                 totalStats.pass += row.pass;
+                 totalStats.stdDevSum += parseFloat(row.stdDev); // Simplified average for stdDev
+             });
+
+             // Total Row
+             const overallAvg = totalStats.total > 0 ? (totalStats.avgSum / totalStats.total).toFixed(2) : '0.00';
+             const overallExcRate = totalStats.total > 0 ? (totalStats.excellent / totalStats.total * 100).toFixed(2) : '0.00';
+             const overallPassRate = totalStats.total > 0 ? (totalStats.pass / totalStats.total * 100).toFixed(2) : '0.00';
+             const overallStdDev = data.length > 0 ? (totalStats.stdDevSum / data.length).toFixed(2) : '0.00';
+
+             html += '<tr style="font-weight: bold; background-color: #f8f9fa;">';
+             html += '<td>合计</td>';
+             html += `<td>${totalStats.total}</td>`;
+             html += `<td>${overallAvg}</td>`;
+             html += `<td>--</td>`;
+             html += `<td>${totalStats.max}</td>`;
+             html += `<td>${totalStats.min}</td>`;
+             html += `<td>${totalStats.full}</td>`;
+             html += `<td>${totalStats.zero}</td>`;
+             html += `<td>${totalStats.excellent}</td>`;
+             html += `<td>${overallExcRate}</td>`;
+             html += `<td>${totalStats.pass}</td>`;
+             html += `<td>${overallPassRate}</td>`;
+             html += `<td>${overallStdDev}</td>`;
+             html += '</tr>';
+
+             return html;
+        }
+
+        // 显示名次段分析表
+        function showRankRangeAnalysisTable() {
+            const reportContent = document.getElementById('report-content');
+            document.getElementById('content-title').textContent = '名次段分析';
+            
+            reportContent.innerHTML = `
+                <div class="rank-analysis-report">
+                    <div class="report-header">
+                        <div class="filter-container">
+                            <select class="filter-select" id="search-class">
+                                <option value="">全部班级</option>
+                                <option value="高三(1)班">高三(1)班</option>
+                                <option value="高三(2)班">高三(2)班</option>
+                                <option value="高三(3)班">高三(3)班</option>
+                                <option value="高三(4)班">高三(4)班</option>
+                                <option value="高三(5)班">高三(5)班</option>
+                            </select>
+                            <button class="btn-search" onclick="searchStudents()">查询</button>
+                            <button class="btn-reset" onclick="resetSearch()">重置</button>
+                            <button class="btn-export" onclick="exportReport()">导出本报表</button>
+                        </div>
+                    </div>
+                    
+                    <div class="subject-tabs">
+                        <div class="subject-tab active" onclick="switchSubject(this, 'chinese')">语文</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'math')">数学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'english')">英语</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'physics')">物理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'chemistry')">化学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'biology')">生物</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'politics')">政治</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'history')">历史</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'geography')">地理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'technology')">技术</div>
+                    </div>
+
+                    <div class="rank-table-container">
+                        <table class="rank-table" id="rank-range-analysis-table">
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef; vertical-align: middle;">班级</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[1,10]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[11,20]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[21,30]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[31,40]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[41,50]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[51,60]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[61,70]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[71,80]</th>
+                                </tr>
+                                <tr>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${generateRankRangeAnalysisData()}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <span class="pagination-info">共 5 条</span>
+                        <button class="pagination-btn" disabled>&lt;</button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn" disabled>&gt;</button>
+                        <select class="page-size-select">
+                            <option value="30" selected>30 条/页</option>
+                            <option value="50">50 条/页</option>
+                            <option value="100">100 条/页</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateRankRangeAnalysisData() {
+             // Ensure data is initialized if it's empty
+             if (globalRankRangeData.length === 0) {
+                 initData();
+             }
+             return renderRankRangeRows(globalRankRangeData);
+        }
+
+        function renderRankRangeRows(data) {
+             let html = '';
+             let totalCounts = new Array(8).fill(0); // 8 rank ranges
+             let grandTotalStudents = 0;
+
+             data.forEach(row => {
+                 html += '<tr>';
+                 html += `<td>${row.className}</td>`;
+                 row.ranges.forEach((range, index) => {
+                     html += `<td>${range.count}</td><td>${range.percent}</td>`;
+                     totalCounts[index] += range.count;
+                 });
+                 grandTotalStudents += row.totalStudents;
+                 html += '</tr>';
+             });
+
+             // Total Row
+             html += '<tr style="font-weight: bold; background-color: #f8f9fa;">';
+             html += '<td>合计</td>';
+             totalCounts.forEach(count => {
+                 const percent = grandTotalStudents > 0 ? (count / grandTotalStudents * 100).toFixed(2) : '0.00';
+                 html += `<td>${count}</td><td>${percent}</td>`;
+             });
+             html += '</tr>';
+
+             return html;
+        }
+
+        // 显示分数段分析表
+        function showScoreRangeAnalysisTable() {
+            const reportContent = document.getElementById('report-content');
+            document.getElementById('content-title').textContent = '分数段分析';
+            
+            reportContent.innerHTML = `
+                <div class="rank-analysis-report">
+                    <div class="report-header">
+                        <div class="filter-container">
+                            <select class="filter-select" id="search-class">
+                                <option value="">全部班级</option>
+                                <option value="高三(1)班">高三(1)班</option>
+                                <option value="高三(2)班">高三(2)班</option>
+                                <option value="高三(3)班">高三(3)班</option>
+                                <option value="高三(4)班">高三(4)班</option>
+                                <option value="高三(5)班">高三(5)班</option>
+                            </select>
+                            <button class="btn-search" onclick="searchStudents()">查询</button>
+                            <button class="btn-reset" onclick="resetSearch()">重置</button>
+                            <button class="btn-export" onclick="exportReport()">导出本报表</button>
+                        </div>
+                    </div>
+                    
+                    <div class="subject-tabs">
+                        <div class="subject-tab active" onclick="switchSubject(this, 'chinese')">语文</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'math')">数学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'english')">英语</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'physics')">物理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'chemistry')">化学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'biology')">生物</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'politics')">政治</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'history')">历史</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'geography')">地理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'technology')">技术</div>
+                    </div>
+
+                    <div class="rank-table-container">
+                        <table class="rank-table" id="score-range-analysis-table">
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef; vertical-align: middle;">班级</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[750,700]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[700,650]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[650,600]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[600,550]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[550,500]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[500,450]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[450,400]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[400,350]</th>
+                                    <th colspan="2" style="text-align: center; border-bottom: 1px solid #e9ecef;">[350,300]</th>
+                                </tr>
+                                <tr>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                    <th>人数</th><th>占比%</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${generateScoreRangeAnalysisData()}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <span class="pagination-info">共 5 条</span>
+                        <button class="pagination-btn" disabled>&lt;</button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn" disabled>&gt;</button>
+                        <select class="page-size-select">
+                            <option value="30" selected>30 条/页</option>
+                            <option value="50">50 条/页</option>
+                            <option value="100">100 条/页</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateScoreRangeAnalysisData() {
+             // Ensure data is initialized if it's empty
+             if (globalScoreRangeData.length === 0) {
+                 initData();
+             }
+             return renderScoreRangeRows(globalScoreRangeData);
+        }
+        
+        function renderScoreRangeRows(data) {
+             let html = '';
+             let totalCounts = new Array(9).fill(0);
+             let grandTotalStudents = 0;
+
+             data.forEach(row => {
+                 html += '<tr>';
+                 html += `<td>${row.className}</td>`;
+                 row.ranges.forEach((range, index) => {
+                     html += `<td>${range.count}</td><td>${range.percent}</td>`;
+                     totalCounts[index] += range.count;
+                 });
+                 grandTotalStudents += row.totalStudents;
+                 html += '</tr>';
+             });
+
+             // Total Row
+             html += '<tr style="font-weight: bold; background-color: #f8f9fa;">';
+             html += '<td>合计</td>';
+             totalCounts.forEach(count => {
+                 const percent = grandTotalStudents > 0 ? (count / grandTotalStudents * 100).toFixed(2) : '0.00';
+                 html += `<td>${count}</td><td>${percent}</td>`;
+             });
+             html += '</tr>';
+
+             return html;
+        }
+
+        // 显示小题分析表
+        function showQuestionAnalysisTable() {
+            const reportContent = document.getElementById('report-content');
+            document.getElementById('content-title').textContent = '小题明细表';
+            
+            reportContent.innerHTML = `
+                <div class="rank-analysis-report">
+                    <div class="report-header">
+                        <div class="filter-container">
+                            <input type="text" class="filter-input" placeholder="题名" id="search-question-id">
+                            <select class="filter-select" id="search-class">
+                                <option value="">全部班级</option>
+                                <option value="高三(1)班">高三(1)班</option>
+                                <option value="高三(2)班">高三(2)班</option>
+                                <option value="高三(3)班">高三(3)班</option>
+                                <option value="高三(4)班">高三(4)班</option>
+                                <option value="高三(5)班">高三(5)班</option>
+                            </select>
+                            <select class="filter-select" id="search-question-type">
+                                <option value="">全部题型</option>
+                                <option value="single">单选题</option>
+                                <option value="multiple">多选题</option>
+                                <option value="blank">填空题</option>
+                                <option value="answer">解答题</option>
+                            </select>
+                            <button class="btn-search" onclick="searchStudents()">查询</button>
+                            <button class="btn-reset" onclick="resetSearch()">重置</button>
+                            <button class="btn-export" onclick="exportReport()">导出本报表</button>
+                        </div>
+                    </div>
+                    
+                    <div class="subject-tabs">
+                        <div class="subject-tab active" onclick="switchSubject(this, 'chinese')">语文</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'math')">数学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'english')">英语</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'physics')">物理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'chemistry')">化学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'biology')">生物</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'politics')">政治</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'history')">历史</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'geography')">地理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'technology')">技术</div>
+                    </div>
+
+                    <div class="rank-table-container">
+                        <table class="rank-table" id="question-analysis-table">
+                            <thead>
+                                <tr>
+                                    <th>题名</th>
+                                    <th>题型</th>
+                                    <th>平均分</th>
+                                    <th>得分率%</th>
+                                    <th>难度</th>
+                                    <th>难度系数</th>
+                                    <th>区分度</th>
+                                    <th>正答率%</th>
+                                    <th>错选率Ⅰ%</th>
+                                    <th>错选率Ⅱ%</th>
+                                    <th>错选率Ⅲ%</th>
+                                    <th>其它错选%</th>
+                                    <th>漏选率%</th>
+                                    <th>多选率%</th>
+                                    <th>空选率%</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${generateQuestionAnalysisData()}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 显示单科成绩表
+        function showSingleSubjectScoreTable() {
+            const reportContent = document.getElementById('report-content');
+            document.getElementById('content-title').textContent = '单科明细表';
+            
+            // Generate question headers
+            let questionHeaders = '';
+            for(let i=1; i<=20; i++) {
+                questionHeaders += `<th>${i}</th>`;
+            }
+
+            reportContent.innerHTML = `
+                <div class="rank-analysis-report">
+                    <div class="report-header">
+                        <div class="filter-container">
+                            <input type="text" class="filter-input" placeholder="姓名" id="search-name">
+                            <select class="filter-select" id="search-class">
+                                <option value="">全部班级</option>
+                                <option value="高三(1)班">高三(1)班</option>
+                                <option value="高三(2)班">高三(2)班</option>
+                                <option value="高三(3)班">高三(3)班</option>
+                                <option value="高三(4)班">高三(4)班</option>
+                                <option value="高三(5)班">高三(5)班</option>
+                            </select>
+                            <input type="text" class="filter-input" placeholder="考号" id="search-exam-no">
+                            <input type="text" class="filter-input" placeholder="唯一号" id="search-unique-id">
+                            <button class="btn-search" onclick="searchStudents()">查询</button>
+                            <button class="btn-reset" onclick="resetSearch()">重置</button>
+                            <button class="btn-export" onclick="exportReport()">导出本报表</button>
+                        </div>
+                        <div class="report-actions">
+                        </div>
+                    </div>
+                    
+                    <div class="subject-tabs">
+                        <div class="subject-tab active" onclick="switchSubject(this, 'chinese')">语文</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'math')">数学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'english')">英语</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'physics')">物理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'chemistry')">化学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'biology')">生物</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'politics')">政治</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'history')">历史</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'geography')">地理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'technology')">技术</div>
+                    </div>
+
+                    <div class="rank-table-container">
+                        <table class="rank-table" id="student-table">
+                            <thead>
+                                <tr>
+                                    <th>姓名</th>
+                                    <th>班级</th>
+                                    <th>考号</th>
+                                    <th>唯一号</th>
+                                    <th>分数</th>
+                                    <th>校名</th>
+                                    <th>班名</th>
+                                    <th>客观分</th>
+                                    <th>主观分</th>
+                                    ${questionHeaders}
+                                    <th>电子试卷</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-table-body">
+                                ${generateSingleSubjectScoreData()}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <span class="pagination-info">共 50 条</span>
+                        <button class="pagination-btn" disabled>&lt;</button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn">2</button>
+                        <button class="pagination-btn">&gt;</button>
+                        <select class="page-size-select">
+                            <option value="30" selected>30 条/页</option>
+                            <option value="50">50 条/页</option>
+                            <option value="100">100 条/页</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchSubject(element, subject) {
+            // Update active tab
+            document.querySelectorAll('.subject-tab').forEach(tab => tab.classList.remove('active'));
+            element.classList.add('active');
+            
+            // Refresh table data (simulated)
+            document.getElementById('student-table-body').innerHTML = generateSingleSubjectScoreData();
+        }
+
+        // 显示总分成绩表
+        function showStudentScoreTable() {
+            const reportContent = document.getElementById('report-content');
+            document.getElementById('content-title').textContent = '学生成绩表';
+            reportContent.innerHTML = `
+                <div class="rank-analysis-report">
+                    <div class="report-header">
+                        <div class="filter-container">
+                            <input type="text" class="filter-input" placeholder="姓名" id="search-name">
+                            <select class="filter-select" id="search-class">
+                                <option value="">全部班级</option>
+                                <option value="高三(1)班">高三(1)班</option>
+                                <option value="高三(2)班">高三(2)班</option>
+                                <option value="高三(3)班">高三(3)班</option>
+                                <option value="高三(4)班">高三(4)班</option>
+                                <option value="高三(5)班">高三(5)班</option>
+                            </select>
+                            <input type="text" class="filter-input" placeholder="考号" id="search-exam-no">
+                            <input type="text" class="filter-input" placeholder="唯一号" id="search-unique-id">
+                            <button class="btn-search" onclick="searchStudents()">查询</button>
+                            <button class="btn-reset" onclick="resetSearch()">重置</button>
+                            <button class="btn-export" onclick="exportReport()">导出本报表</button>
+                        </div>
+                        <div class="report-actions">
+                        </div>
+                    </div>
+                    <div class="rank-table-container">
+                        <table class="rank-table" id="student-table">
+                            <thead>
+                                <tr>
+                                    <th>姓名</th>
+                                    <th>班级</th>
+                                    <th>考号</th>
+                                    <th>唯一号</th>
+                                    <th>总分</th>
+                                    <th>校名</th>
+                                    <th>班名</th>
+                                    <th>语文</th>
+                                    <th>数学</th>
+                                    <th>英语</th>
+                                    <th>物理</th>
+                                    <th>化学</th>
+                                    <th>生物</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-table-body">
+                                ${generateStudentScoreData()}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <span class="pagination-info">共 50 条</span>
+                        <button class="pagination-btn" disabled>&lt;</button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn">2</button>
+                        <button class="pagination-btn">&gt;</button>
+                        <select class="page-size-select">
+                            <option value="30" selected>30 条/页</option>
+                            <option value="50">50 条/页</option>
+                            <option value="100">100 条/页</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
+        function searchStudents() {
+            initData(); // Ensure data is initialized
+            
+            if (currentReportType === 'student-score-table' || currentReportType === 'single-subject-score-table') {
+                const name = document.getElementById('search-name').value.toLowerCase();
+                const className = document.getElementById('search-class').value;
+                const examNo = document.getElementById('search-exam-no').value;
+                const uniqueId = document.getElementById('search-unique-id').value;
+                
+                let filteredData = globalStudentData.filter(student => {
+                    return (!name || student.name.toLowerCase().includes(name)) &&
+                           (!className || student.className === className) &&
+                           (!examNo || student.examNo.includes(examNo)) &&
+                           (!uniqueId || student.uniqueId.includes(uniqueId));
+                });
+                
+                // Limit to 30 for display
+                const displayData = filteredData.slice(0, 30);
+                
+                if (currentReportType === 'student-score-table') {
+                    renderStudentTable(displayData);
+                } else {
+                    renderSingleSubjectTable(displayData);
+                }
+                
+                // Update pagination info (mock)
+                const pageInfo = document.querySelector('.pagination-info');
+                if (pageInfo) pageInfo.textContent = `共 ${filteredData.length} 条`;
+                
+            } else if (currentReportType === 'question-analysis-table') {
+                const questionId = document.getElementById('search-question-id').value;
+                const questionType = document.getElementById('search-question-type').value;
+                const className = document.getElementById('search-class').value;
+                
+                let filteredData = globalQuestionData.filter(q => {
+                    return (!questionId || q.id.includes(questionId)) &&
+                           (!questionType || q.type === questionType) &&
+                           (!className || q.className === className);
+                });
+                
+                renderQuestionAnalysisTable(filteredData);
+                
+                 // Update pagination info
+                const pageInfo = document.querySelector('.pagination-info');
+                if (pageInfo) pageInfo.textContent = `共 ${filteredData.length} 条`;
+            } else if (currentReportType === 'objective-question-analysis-table' || currentReportType === 'subjective-question-analysis-table') {
+                const questionId = document.getElementById('search-question-id').value;
+                const className = document.getElementById('search-class').value;
+                
+                let dataToFilter = currentReportType === 'objective-question-analysis-table' ? globalObjectiveAnalysisData : globalSubjectiveAnalysisData;
+                
+                let filteredData = dataToFilter.filter(q => {
+                    return (!questionId || q.id.includes(questionId)); 
+                    // Note: Mock data doesn't have class property for subjective questions yet, 
+                    // but in real app it would. For now, we just filter by ID.
+                });
+                
+                const tableId = currentReportType === 'objective-question-analysis-table' ? '#objective-question-analysis-table' : '#subjective-question-analysis-table';
+                const renderFunc = currentReportType === 'objective-question-analysis-table' ? renderObjectiveQuestionAnalysisRows : renderSubjectiveQuestionAnalysisRows;
+                
+                document.querySelector(`${tableId} tbody`).innerHTML = renderFunc(filteredData);
+                
+                const pageInfo = document.querySelector('.pagination-info');
+                if (pageInfo) pageInfo.textContent = `共 ${filteredData.length} 条`;
+            } else if (currentReportType === 'student-knowledge-analysis-table') {
+                const className = document.getElementById('search-class').value;
+                const pointKeyword = document.getElementById('search-point').value;
+                
+                let filteredData = globalStudentKnowledgeAnalysisData.filter(row => {
+                    return (!className || row.className === className) &&
+                           (!pointKeyword || row.point.includes(pointKeyword));
+                });
+                
+                document.querySelector('#student-knowledge-analysis-table tbody').innerHTML = renderStudentKnowledgeAnalysisRows(filteredData);
+                
+                const pageInfo = document.querySelector('.pagination-info');
+                if (pageInfo) pageInfo.textContent = `共 ${filteredData.length} 条`;
+            }
+        }
+
+        function resetSearch() {
+            if (currentReportType === 'question-analysis-table' || currentReportType === 'objective-question-analysis-table' || currentReportType === 'subjective-question-analysis-table') {
+                document.getElementById('search-question-id').value = '';
+                if (document.getElementById('search-question-type')) {
+                     document.getElementById('search-question-type').value = '';
+                }
+                document.getElementById('search-class').value = '';
+            } else {
+                document.getElementById('search-name').value = '';
+                document.getElementById('search-class').value = '';
+                document.getElementById('search-exam-no').value = '';
+                document.getElementById('search-unique-id').value = '';
+            }
+            searchStudents();
+        }
+
+        // Render functions
+        function renderStudentTable(data) {
+            let html = '';
+            data.forEach(student => {
+                html += '<tr>';
+                html += `<td>${student.name}</td>`;
+                html += `<td>${student.className}</td>`;
+                html += `<td>${student.examNo}</td>`;
+                html += `<td>${student.uniqueId}</td>`;
+                html += `<td>${student.total}</td>`;
+                html += `<td>${student.schoolRank}</td>`;
+                html += `<td>${student.classRank}</td>`;
+                html += `<td>${student.chinese}</td>`;
+                html += `<td>${student.math}</td>`;
+                html += `<td>${student.english}</td>`;
+                html += `<td>${student.physics}</td>`;
+                html += `<td>${student.chemistry}</td>`;
+                html += `<td>${student.biology}</td>`;
+                html += '</tr>';
+            });
+            document.getElementById('student-table-body').innerHTML = html;
+        }
+
+        function renderSingleSubjectTable(data) {
+            let html = '';
+            data.forEach(student => {
+                let questionCells = '';
+                student.questionScores.forEach(score => {
+                    questionCells += `<td>${score}</td>`;
+                });
+
+                html += '<tr>';
+                html += `<td>${student.name}</td>`;
+                html += `<td>${student.className}</td>`;
+                html += `<td>${student.examNo}</td>`;
+                html += `<td>${student.uniqueId}</td>`;
+                html += `<td>${student.score}</td>`;
+                html += `<td>${student.schoolRank}</td>`;
+                html += `<td>${student.classRank}</td>`;
+                html += `<td>${student.objScore}</td>`;
+                html += `<td>${student.subjScore}</td>`;
+                html += questionCells;
+                html += `<td><button class="btn-view" onclick="viewPaper('${student.name}')">查看</button></td>`;
+                html += '</tr>';
+            });
+            document.getElementById('student-table-body').innerHTML = html;
+        }
+
+        function renderQuestionAnalysisTable(data) {
+            let html = '';
+            data.forEach(row => {
+                html += '<tr>';
+                html += `<td>${row.id}</td>`;
+                html += `<td>${row.typeName}</td>`;
+                html += `<td>${row.avg}</td>`;
+                html += `<td>${row.rate}</td>`;
+                html += `<td>${row.diff}</td>`;
+                html += `<td>${row.diffCoef}</td>`;
+                html += `<td>${row.disc}</td>`;
+                html += `<td>${row.correct}</td>`;
+                html += `<td>${row.err1}</td>`;
+                html += `<td>${row.err2}</td>`;
+                html += `<td>${row.err3}</td>`;
+                html += `<td>${row.other}</td>`;
+                html += `<td>${row.miss}</td>`;
+                html += `<td>${row.multi}</td>`;
+                html += `<td>${row.empty}</td>`;
+                html += '</tr>';
+            });
+            document.querySelector('#question-analysis-table tbody').innerHTML = html;
+        }
+
+        // 生成学生成绩表数据
+        function generateStudentScoreData() {
+            const classes = ['高三(1)班', '高三(2)班', '高三(3)班', '高三(4)班', '高三(5)班'];
+            let students = [];
+            
+            for (let i = 1; i <= 50; i++) {
+                const name = `学生${i}`;
+                const className = classes[Math.floor(Math.random() * classes.length)];
+                // Generate 12-digit exam number
+                const examNo = '2025' + String(Math.floor(Math.random() * 100000000)).padStart(8, '0');
+                // Generate 18-digit unique ID
+                const uniqueId = '330' + String(Math.floor(Math.random() * 1000000000000000)).padStart(15, '0');
+                
+                const chinese = Math.floor(Math.random() * 40 + 80);
+                const math = Math.floor(Math.random() * 40 + 80);
+                const english = Math.floor(Math.random() * 40 + 80);
+                const physics = Math.floor(Math.random() * 30 + 60);
+                const chemistry = Math.floor(Math.random() * 30 + 60);
+                const biology = Math.floor(Math.random() * 30 + 60);
+                const total = chinese + math + english + physics + chemistry + biology;
+                
+                // Random ranks
+                const schoolRank = Math.floor(Math.random() * 200) + 1;
+                const classRank = Math.floor(Math.random() * 50) + 1;
+                
+                students.push({ name, className, examNo, uniqueId, total, schoolRank, classRank, chinese, math, english, physics, chemistry, biology });
+            }
+            
+            // 按总分排序
+            students.sort((a, b) => b.total - a.total);
+            
+            // Recalculate ranks based on sort (optional, but keeps data consistent for demo)
+            students.forEach((s, i) => {
+                s.schoolRank = i + 1;
+                s.classRank = Math.ceil((i + 1) / 5); // Approximate class rank
+            });
+
+            // Limit to 30 items for first page
+            const pageData = students.slice(0, 30);
+            
+            let html = '';
+            pageData.forEach((student, index) => {
+                html += '<tr>';
+                html += `<td>${student.name}</td>`;
+                html += `<td>${student.className}</td>`;
+                html += `<td>${student.examNo}</td>`;
+                html += `<td>${student.uniqueId}</td>`;
+                html += `<td>${student.total}</td>`;
+                html += `<td>${student.schoolRank}</td>`;
+                html += `<td>${student.classRank}</td>`;
+                html += `<td>${student.chinese}</td>`;
+                html += `<td>${student.math}</td>`;
+                html += `<td>${student.english}</td>`;
+                html += `<td>${student.physics}</td>`;
+                html += `<td>${student.chemistry}</td>`;
+                html += `<td>${student.biology}</td>`;
+                html += '</tr>';
+            });
+            
+            return html;
+        }
+
+        // 生成单科成绩表数据
+        function generateSingleSubjectScoreData() {
+            const classes = ['高三(1)班', '高三(2)班', '高三(3)班', '高三(4)班', '高三(5)班'];
+            let students = [];
+            
+            for (let i = 1; i <= 50; i++) {
+                const name = `学生${i}`;
+                const className = classes[Math.floor(Math.random() * classes.length)];
+                // Generate 12-digit exam number
+                const examNo = '2025' + String(Math.floor(Math.random() * 100000000)).padStart(8, '0');
+                // Generate 18-digit unique ID
+                const uniqueId = '330' + String(Math.floor(Math.random() * 1000000000000000)).padStart(15, '0');
+                
+                const score = Math.floor(Math.random() * 40 + 80);
+                const objScore = Math.floor(score * 0.4);
+                const subjScore = score - objScore;
+                
+                // Random ranks
+                const schoolRank = Math.floor(Math.random() * 200) + 1;
+                const classRank = Math.floor(Math.random() * 50) + 1;
+
+                // Random question scores (20 questions)
+                const questionScores = [];
+                for(let j=0; j<20; j++) {
+                    questionScores.push(Math.floor(Math.random() * 5 + 1));
+                }
+                
+                students.push({ name, className, examNo, uniqueId, score, schoolRank, classRank, objScore, subjScore, questionScores });
+            }
+            
+            // 按分数排序
+            students.sort((a, b) => b.score - a.score);
+            
+            // Recalculate ranks based on sort (optional)
+            students.forEach((s, i) => {
+                s.schoolRank = i + 1;
+                s.classRank = Math.ceil((i + 1) / 5); 
+            });
+
+            // Limit to 30 items for first page
+            const pageData = students.slice(0, 30);
+            
+            let html = '';
+            pageData.forEach((student, index) => {
+                let questionCells = '';
+                student.questionScores.forEach(score => {
+                    questionCells += `<td>${score}</td>`;
+                });
+
+                html += '<tr>';
+                html += `<td>${student.name}</td>`;
+                html += `<td>${student.className}</td>`;
+                html += `<td>${student.examNo}</td>`;
+                html += `<td>${student.uniqueId}</td>`;
+                html += `<td>${student.score}</td>`;
+                html += `<td>${student.schoolRank}</td>`;
+                html += `<td>${student.classRank}</td>`;
+                html += `<td>${student.objScore}</td>`;
+                html += `<td>${student.subjScore}</td>`;
+                html += questionCells;
+                html += `<td><button class="btn-view" onclick="viewPaper('${student.name}')">查看</button></td>`;
+                html += '</tr>';
+            });
+            
+            return html;
+        }
+
+        function viewPaper(studentName) {
+            // Create modal overlay
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            
+            // Create modal container
+            const container = document.createElement('div');
+            container.className = 'modal-container';
+            
+            // Header
+            const header = document.createElement('div');
+            header.className = 'modal-header';
+            header.innerHTML = `
+                <div class="modal-title">${studentName} - 电子试卷</div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 13px;" onclick="downloadPaper('${studentName}')">下载</button>
+                    <button class="modal-close" onclick="closeModal(this)">×</button>
+                </div>
+            `;
+            
+            // Body
+            const body = document.createElement('div');
+            body.className = 'modal-body';
+            
+            // Add image (placeholder)
+            const img = document.createElement('img');
+            // Generate local image to avoid network issues
+            img.src = generateMockPaperImage(studentName);
+            img.className = 'paper-image';
+            img.alt = '电子试卷';
+            
+            body.appendChild(img);
+            container.appendChild(header);
+            container.appendChild(body);
+            overlay.appendChild(container);
+            
+            document.body.appendChild(overlay);
+            
+            // Close on overlay click
+            overlay.addEventListener('click', function(e) {
+                if (e.target === overlay) {
+                    closeModal(overlay);
+                }
+            });
+        }
+
+        function closeModal(element) {
+            const overlay = element.closest('.modal-overlay');
+            if (overlay) {
+                overlay.remove();
+            }
+        }
+
+        function downloadPaper(studentName) {
+            // Use locally generated image to ensure instant download and avoid network freezes
+            const dataUrl = generateMockPaperImage(studentName);
+            
+            // Try to use File System Access API for "Save As" dialog if available
+            if (window.showSaveFilePicker) {
+                fetch(dataUrl)
+                    .then(res => res.blob())
+                    .then(async blob => {
+                        try {
+                            const handle = await window.showSaveFilePicker({
+                                suggestedName: `${studentName}_电子试卷.png`,
+                                types: [{
+                                    description: 'PNG Image',
+                                    accept: {'image/png': ['.png']},
+                                }],
+                            });
+                            const writable = await handle.createWritable();
+                            await writable.write(blob);
+                            await writable.close();
+                        } catch (err) {
+                            // User cancelled or error, fallback to standard download
+                            if (err.name !== 'AbortError') {
+                                console.error('Save File Error:', err);
+                                fallbackDownload(dataUrl, studentName);
+                            }
+                        }
+                    });
+            } else {
+                // Fallback for browsers not supporting File System Access API
+                fallbackDownload(dataUrl, studentName);
+            }
+        }
+
+        function fallbackDownload(url, studentName) {
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${studentName}_电子试卷.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function generateMockPaperImage(text) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 800;
+            canvas.height = 600;
+            const ctx = canvas.getContext('2d');
+            
+            // Background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 800, 600);
+            
+            // Grid/Paper lines
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            for(let i=50; i<600; i+=30) {
+                ctx.beginPath();
+                ctx.moveTo(40, i);
+                ctx.lineTo(760, i);
+                ctx.stroke();
+            }
+            
+            // Title
+            ctx.fillStyle = '#333333';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(text + ' - 电子试卷', 400, 80);
+            
+            // Mock Content
+            ctx.font = '16px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText('一、选择题 (每小题5分，共40分)', 60, 140);
+            
+            // Mock Answers
+            ctx.font = '14px Arial';
+            for(let i=0; i<5; i++) {
+                ctx.fillText(`${i+1}. [ A ]   ${i+2}. [ C ]   ${i+3}. [ B ]`, 80, 180 + i*40);
+            }
+            
+            // Red Score
+            ctx.save();
+            ctx.translate(650, 80);
+            ctx.rotate(-0.3);
+            ctx.strokeStyle = '#ff0000';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(0, 20);
+            ctx.lineTo(60, 20); // Underline
+            ctx.stroke();
+            ctx.fillStyle = '#ff0000';
+            ctx.font = 'bold 48px "Comic Sans MS", cursive, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(Math.floor(Math.random() * 30 + 90), 30, 0);
+            ctx.restore();
+            
+            return canvas.toDataURL('image/png');
+        }
+
+        // 生成小题分析表数据
+        function generateQuestionAnalysisData() {
+            let html = '';
+            for (let i = 1; i <= 20; i++) {
+                const id = String(i).padStart(3, '0');
+                const rate = (Math.random() * 40 + 50).toFixed(2);
+                const diff = (1 - rate / 100).toFixed(2);
+                const diffCoef = (rate / 100).toFixed(2);
+                
+                html += '<tr>';
+                html += `<td>${id}</td>`;
+                html += `<td>单选</td>`;
+                html += `<td>${(Math.random() + 0.5).toFixed(2)}</td>`;
+                html += `<td>${rate}</td>`;
+                html += `<td>${diff}</td>`;
+                html += `<td>${diffCoef}</td>`;
+                html += `<td>${(Math.random() * 0.5 + 0.3).toFixed(2)}</td>`;
+                html += `<td>A(${rate})</td>`;
+                html += `<td>B(${(Math.random() * 10).toFixed(2)})</td>`;
+                html += `<td>C(${(Math.random() * 10).toFixed(2)})</td>`;
+                html += `<td>0</td>`;
+                html += `<td>0</td>`;
+                html += `<td>--</td>`;
+                html += `<td>0</td>`;
+                html += `<td>${(Math.random() * 0.2).toFixed(2)}</td>`;
+                html += '</tr>';
+            }
+            return html;
+        }
+        
+        // 显示学生知识点分析表
+        function showStudentKnowledgeAnalysisTable() {
+            const reportContent = document.getElementById('report-content');
+            document.getElementById('content-title').textContent = '学生知识点分析';
+            
+            reportContent.innerHTML = `
+                <div class="rank-analysis-report">
+                    <div class="report-header">
+                        <div class="filter-container">
+                            <input type="text" class="filter-input" placeholder="知识点" id="search-point">
+                            <select class="filter-select" id="search-class">
+                                <option value="">全部班级</option>
+                                <option value="高三(1)班">高三(1)班</option>
+                                <option value="高三(2)班">高三(2)班</option>
+                                <option value="高三(3)班">高三(3)班</option>
+                                <option value="高三(4)班">高三(4)班</option>
+                                <option value="高三(5)班">高三(5)班</option>
+                            </select>
+                            <button class="btn-search" onclick="searchStudents()">查询</button>
+                            <button class="btn-reset" onclick="resetSearch()">重置</button>
+                            <button class="btn-export" onclick="exportReport()">导出本报表</button>
+                        </div>
+                    </div>
+                    
+                    <div class="subject-tabs">
+                        <div class="subject-tab active" onclick="switchSubject(this, 'chinese')">语文</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'math')">数学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'english')">英语</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'physics')">物理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'chemistry')">化学</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'biology')">生物</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'politics')">政治</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'history')">历史</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'geography')">地理</div>
+                        <div class="subject-tab" onclick="switchSubject(this, 'technology')">技术</div>
+                    </div>
+
+                    <div class="rank-table-container">
+                        <table class="rank-table" id="student-knowledge-analysis-table">
+                            <thead>
+                                <tr>
+                                    <th>知识点</th>
+                                    <th>班级</th>
+                                    <th>参考人数</th>
+                                    <th>平均分</th>
+                                    <th>正答率%</th>
+                                    <th>错误率%</th>
+                                    <th>难度</th>
+                                    <th>难度系数</th>
+                                    <th>区分度</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${generateStudentKnowledgeAnalysisData()}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <span class="pagination-info">共 40 条</span>
+                        <button class="pagination-btn" disabled>&lt;</button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn" disabled>&gt;</button>
+                        <select class="page-size-select">
+                            <option value="30" selected>30 条/页</option>
+                            <option value="50">50 条/页</option>
+                            <option value="100">100 条/页</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function generateStudentKnowledgeAnalysisData() {
+            if (globalStudentKnowledgeAnalysisData.length === 0) {
+                initData();
+            }
+            return renderStudentKnowledgeAnalysisRows(globalStudentKnowledgeAnalysisData.slice(0, 40));
+        }
+        
+        function renderStudentKnowledgeAnalysisRows(data) {
+            let html = '';
+            data.forEach(row => {
+                html += '<tr>';
+                html += `<td>${row.point}</td>`;
+                html += `<td>${row.className}</td>`;
+                html += `<td>${row.total}</td>`;
+                html += `<td>${row.avg}</td>`;
+                html += `<td>${row.correctRate}</td>`;
+                html += `<td>${row.wrongRate}</td>`;
+                html += `<td>${row.diff}</td>`;
+                html += `<td>${row.diffCoef}</td>`;
+                html += `<td>${row.disc}</td>`;
+                html += '</tr>';
+            });
+            return html;
+        }
+
+        // Initialize
+        window.onload = function() {
+            // Update title from URL parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const examTitle = urlParams.get('title');
+            if (examTitle) {
+                const headerTitle = document.getElementById('report-header-title');
+                if (headerTitle) {
+                    headerTitle.textContent = examTitle;
+                }
+                document.title = examTitle;
+            }
+            
+            showSubReport('student-score-table');
+        };
+
+        // 导出全部报表
+        function exportAllReports() {
+            // Create modal overlay
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            
+            // Create modal container
+            const container = document.createElement('div');
+            container.className = 'modal-container';
+            container.style.maxWidth = '600px'; // Smaller width for this modal
+            
+            // Header
+            const header = document.createElement('div');
+            header.className = 'modal-header';
+            header.innerHTML = `
+                <div class="modal-title">导出报表配置</div>
+                <button class="modal-close" onclick="closeModal(this)">×</button>
+            `;
+            
+            // Body
+            const body = document.createElement('div');
+            body.className = 'modal-body';
+            
+            // Options
+            body.innerHTML = `
+                <div style="margin-bottom: 16px; font-weight: 500; color: #2c3e50;">请选择需要导出的报表：</div>
+                <div class="export-options">
+                    <label class="export-option-item"><input type="checkbox" value="student-score-table" checked> 学生成绩表</label>
+                    <label class="export-option-item"><input type="checkbox" value="single-subject-score-table" checked> 单科明细表</label>
+                    <label class="export-option-item"><input type="checkbox" value="question-analysis-table" checked> 小题明细表</label>
+                    <label class="export-option-item"><input type="checkbox" value="score-range-analysis-table" checked> 分数段分析</label>
+                    <label class="export-option-item"><input type="checkbox" value="rank-range-analysis-table" checked> 名次段分析</label>
+                    <label class="export-option-item"><input type="checkbox" value="subject-analysis-table" checked> 学科分析</label>
+                    <label class="export-option-item"><input type="checkbox" value="objective-question-analysis-table" checked> 客观题分析</label>
+                    <label class="export-option-item"><input type="checkbox" value="subjective-question-analysis-table" checked> 主观题分析</label>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="closeModal(this)">取消</button>
+                    <button class="btn btn-primary" onclick="processExport(this)">确认导出</button>
+                </div>
+            `;
+            
+            container.appendChild(header);
+            container.appendChild(body);
+            overlay.appendChild(container);
+            
+            document.body.appendChild(overlay);
+            
+            // Close on overlay click
+            overlay.addEventListener('click', function(e) {
+                if (e.target === overlay) {
+                    closeModal(overlay);
+                }
+            });
+        }
+
+        function processExport(btn) {
+            const modalBody = btn.closest('.modal-body');
+            const checkboxes = modalBody.querySelectorAll('input[type="checkbox"]:checked');
+            const selectedReports = Array.from(checkboxes).map(cb => cb.parentElement.textContent.trim());
+            
+            if (selectedReports.length === 0) {
+                alert('请至少选择一个报表进行导出！');
+                return;
+            }
+
+            // Close modal
+            closeModal(btn);
+
+            // Simulate batch export download
+            // In a real scenario, this would generate a ZIP file containing all selected CSVs
+            let content = "data:text/plain;charset=utf-8,";
+            content += "这是批量导出的模拟文件。\n包含以下报表：\n";
+            content += selectedReports.join('\n');
+            
+            const encodedUri = encodeURI(content);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "原始分报告_批量导出.zip");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
